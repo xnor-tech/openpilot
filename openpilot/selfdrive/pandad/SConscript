@@ -1,4 +1,12 @@
-Import('env', 'common', 'messaging')
+import libusb
+
+Import('env', 'arch', 'common', 'messaging')
+
+# external pandas are connected over USB
+env = env.Clone()
+env.Append(CPPPATH=[libusb.INCLUDE_DIR], LIBPATH=[libusb.LIB_DIR])
+if arch == "Darwin":
+  env.Append(FRAMEWORKS=['IOKit', 'CoreFoundation', 'Security'])
 
 libs = ['usb-1.0', common, messaging, 'pthread']
 panda = env.Library('panda', ['panda.cc', 'panda_comms.cc', 'spi.cc'])
