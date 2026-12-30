@@ -27,6 +27,7 @@ class Maneuver:
 
     self.enabled = kwargs.get("enabled", True)
     self.personality = kwargs.get("personality", 0)
+    self.distance_setting = kwargs.get("distance_setting", 0)
     self.force_decel = kwargs.get("force_decel", False)
 
     # eval
@@ -97,7 +98,8 @@ class Maneuver:
     return {
       'radarState': radar,
       'modelV2': model,
-      'carState': car.CarState(vEgo=v_ego, standstill=v_ego < 0.01, vCruise=float(self.v_cruise[i] * CV.MS_TO_KPH)),
+      'carState': car.CarState(vEgo=v_ego, standstill=v_ego < 0.01, vCruise=float(self.v_cruise[i] * CV.MS_TO_KPH),
+                               cruiseState={'distanceSetting': self.distance_setting}),
       'controlsState': log.ControlsState(longControlState=LongCtrlState.pid if self.enabled else LongCtrlState.off, forceDecel=self.force_decel),
       'selfdriveState': log.SelfdriveState(personality=self.personality),
       'vehicleParameters': log.VehicleParameters(),
