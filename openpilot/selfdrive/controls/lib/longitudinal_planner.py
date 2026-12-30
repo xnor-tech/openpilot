@@ -52,6 +52,7 @@ class LongitudinalPlanner:
   def update(self, sm):
     v_ego = sm['carState'].vEgo
     personality = sm['selfdriveState'].personality
+    distance_setting = sm['carState'].cruiseState.distanceSetting
     v_cruise_kph = min(sm['carState'].vCruise, V_CRUISE_MAX)
     v_cruise = v_cruise_kph * CV.KPH_TO_MS
     a_cruise_min = A_CRUISE_MIN
@@ -83,10 +84,10 @@ class LongitudinalPlanner:
     self.mpc.set_weights(prev_accel_constraint, personality=personality)
     if self.CP.openpilotLongitudinalControl:
       self.mpc.set_cur_state(self.v_desired_filter.x, self.output_a_target)
-      self.mpc.update(sm['modelV2'], sm['radarState'], personality=personality)
+      self.mpc.update(sm['modelV2'], sm['radarState'], personality=personality, distance_setting=distance_setting)
     else:
       self.mpc.set_cur_state(v_ego, sm['carState'].aEgo)
-      self.mpc.update(None, sm['radarState'], personality=personality)
+      self.mpc.update(None, sm['radarState'], personality=personality, distance_setting=distance_setting)
 
     self.v_desired_trajectory = np.interp(CONTROL_N_T_IDX, T_IDXS_MPC, self.mpc.v_solution)
     self.a_desired_trajectory = np.interp(CONTROL_N_T_IDX, T_IDXS_MPC, self.mpc.a_solution)
