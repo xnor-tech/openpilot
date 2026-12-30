@@ -252,13 +252,17 @@ std::optional<bool> send_panda_states(PubMaster *pm, const std::vector<Panda *> 
     }
 
     bool power_save_desired = !ignition_local;
-    if (((health.flags_pkt & HEALTH_FLAG_POWER_SAVE_ENABLED) != 0U) != power_save_desired) {
+    bool power_save_enabled = (health.flags_pkt & HEALTH_FLAG_POWER_SAVE_ENABLED) != 0U;
+    if (power_save_enabled != power_save_desired) {
       panda->set_power_saving(power_save_desired);
     }
 
     // set safety mode to NO_OUTPUT when car is off or we're not onroad. ELM327 is an alternative if we want to leverage athenad/connect
     bool should_close_relay = !ignition_local || !is_onroad;
-    if (should_close_relay && (health.safety_mode_pkt != (uint8_t)(cereal::CarParams::SafetyModel::NO_OUTPUT))) {
+    // Send it again after a power save request: power save turns off CAN bus 1, and the CAN init of NO_OUTPUT turns it back on.
+    // Some cars have their ignition message only on bus 1.
+    if (should_close_relay && ((health.safety_mode_pkt != (uint8_t)(cereal::CarParams::SafetyModel::NO_OUTPUT)) ||
+                               (power_save_desired && !power_save_enabled))) {
       panda->set_safety_model(cereal::CarParams::SafetyModel::NO_OUTPUT);
     }
 
